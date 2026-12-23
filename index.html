@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Harmonogram BP7</title>
+<meta name="claude:search" content="Aplikacja zespołowa do zbierania miesięcznych propozycji pracy w biurze (MF) i zdalnej (PZ) oraz generowania harmonogramu z minimalną obsadą biura. Uwzględnia polskie święta i weekendy. Przypomina arkusz grafiku w Excelu."><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f4f9;--card:#fff;--fg:#14161f;--mut:#6a6f82;--line:#e7e9f1;--acc:#5b5bf0;--acc2:#8b5cf6;--accs:#eef0ff;--mfs:#ffe7b3;--mft:#7a4b00;--pzs:#eaf1ff;--pzt:#3558c4;--us:#d9f4e2;--ut:#1c6b3a;--offs:#fde7f0;--offt:#c2185b;--ok:#1a7f37;--bad:#d92d20;--sh:0 1px 2px rgba(20,22,31,.05),0 10px 30px rgba(20,22,31,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#181b25;--fg:#eceef6;--mut:#9aa0b5;--line:#2a2e3d;--acc:#8b8bff;--acc2:#b18cff;--accs:#22264a;--mfs:#5a3f06;--mft:#ffd88a;--pzs:#1d2a4d;--pzt:#9db8ff;--us:#173a25;--ut:#7fe0a0;--offs:#3a1626;--offt:#ff8fbd;--ok:#5ad47a;--bad:#ff8a80;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#181b25;--fg:#eceef6;--mut:#9aa0b5;--line:#2a2e3d;--acc:#8b8bff;--acc2:#b18cff;--accs:#22264a;--mfs:#5a3f06;--mft:#ffd88a;--pzs:#1d2a4d;--pzt:#9db8ff;--us:#173a25;--ut:#7fe0a0;--offs:#3a1626;--offt:#ff8fbd;--ok:#5ad47a;--bad:#ff8a80;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 85% -10%,var(--accs),transparent),var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 40px}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.prof{margin-left:auto;position:relative;flex:none}
+.prof #profbtn{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;font-size:13.5px}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.pbadge{font-size:10.5px;padding:1px 7px;border-radius:99px;background:var(--acc);color:#fff}
+#profmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:230px;max-height:70vh;overflow:auto;background:var(--card,#fff);color:inherit;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:2px}
+#profmenu button{text-align:left;border:0;background:transparent;border-radius:9px;padding:8px 10px;width:100%}
+#profmenu button:hover{background:rgba(128,128,128,.15)}
+#profmenu .sep{height:1px;background:rgba(128,128,128,.25);margin:4px 0}
+#profmenu .cap{font-size:11px;color:var(--mut);padding:4px 10px}
+.d{position:relative}
+.vp{display:none;position:absolute;left:0;top:calc(100% - 6px);z-index:40;min-width:280px;flex-direction:column;gap:2px;padding:6px;background:var(--card,#fff);border:1px solid var(--line,rgba(128,128,128,.3));border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.2);text-align:left}
+.d:hover,.d:focus-within{z-index:30}
+.d:hover .vp,.d:focus-within .vp{display:flex}
+.vp button{border:0;background:transparent;text-align:left;font-size:12.5px;padding:6px 8px;border-radius:8px;width:100%;display:flex;gap:10px;justify-content:space-between;cursor:pointer;color:inherit}
+.vp button:hover:not(:disabled){background:rgba(128,128,128,.15)}
+.vp button span{white-space:nowrap}
+.vp button:disabled{opacity:.5;cursor:default}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 18px rgba(91,91,240,.35)}
+h1{font-size:24px;letter-spacing:-.02em;margin:0}.hero p{margin:0;color:var(--mut);font-size:13.5px}
+#app{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 22px;box-shadow:var(--sh)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:24px 0 10px;font-weight:600}
+.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;margin:0 0 16px}
+.tabs button{border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:10px;font-weight:500;transition:.15s}
+.tabs button:hover{color:var(--fg)}.tabs button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(20,22,31,.12);font-weight:600}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:.15s}
+select,input{min-width:0}select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--acc)}
+button.danger{color:var(--bad);border-color:var(--bad)}button.danger:hover{background:var(--bad);color:#fff}button.danger:disabled:hover{background:var(--card);color:var(--bad)}
+button.p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;box-shadow:0 4px 14px rgba(91,91,240,.35)}button.p:hover{filter:brightness(1.06)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.banner{padding:12px 14px;border-radius:14px;background:var(--accs);border:1px solid var(--line);margin:0 0 14px;line-height:1.6}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.d{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 2px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s}
+.d:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.d small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.d b{font-size:19px;letter-spacing:-.02em}
+.d small:last-child{white-space:nowrap;margin-top:3px;padding:1px 8px;border-radius:99px;font-weight:700;font-size:11px}
+.d.MF{background:var(--mfs);border-color:transparent}.d.MF small,.d.MF b{color:var(--mft)}.d.MF small:last-child{background:rgba(255,255,255,.55)}
+.d.PZ{background:var(--pzs);border-color:transparent}.d.PZ small,.d.PZ b{color:var(--pzt)}
+.d.U{background:var(--us);border-color:transparent}.d.U small,.d.U b{color:var(--ut)}
+.wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;font-size:12px;width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 4px;text-align:center;white-space:nowrap;min-width:30px}
+th{background:var(--bg);color:var(--mut);font-weight:600;line-height:1.3}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding:6px 12px;font-size:13px;min-width:180px;box-shadow:1px 0 0 var(--line)}th.n{background:var(--bg)}
+th.off,td.off{background:var(--offs);color:var(--offt)}
+td.MF{background:var(--mfs);color:var(--mft);font-weight:700;cursor:default}td.PZ{color:var(--pzt);opacity:.6}td.U{background:var(--us);color:var(--ut);font-weight:700}
+td.low{background:var(--bad);color:#fff;font-weight:700}
+td.chg{opacity:1;position:relative;border-radius:7px;box-shadow:inset 0 0 0 2px var(--acc)}
+td.chg::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.key{display:inline-block;width:15px;height:15px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--acc);background:var(--mfs);vertical-align:-3px;margin-right:6px}
+td[data-m]{cursor:pointer}td[data-m]:hover{filter:brightness(.95)}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:3px 4px 3px 0;font-size:13px}
+.chip.y{background:var(--us);border-color:transparent;color:var(--ut);font-weight:500}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
+@media (max-width:560px){main{padding:16px 10px 32px}#app{padding:14px}.hero p{display:none}}
+</style></head><body><main>
+<div class="hero"><div class="logo">🗓️</div><div><h1>Harmonogram BP7</h1><p>Grafik zespołu</p></div><div id="profile" class="prof"></div></div>
+<div id="app" class="mut">Ładowanie…</div>
+<p class="mut" style="text-align:center;font-size:11px;margin:14px 0 0">wersja 23.12.2026 · g</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* Warstwa zastępująca środowisko claude.ai: baza = Firebase Firestore, pobieranie = zwykły link. */
+window.claude={use:async n=>{
+  if(n==="db"){
+    const c=window.FIREBASE_CONFIG;
+    if(!c||!c.apiKey||/WKLEJ/.test(c.apiKey))return null;
+    if(!firebase.apps.length)firebase.initializeApp(c);
+    const f=firebase.firestore();try{f.settings({ignoreUndefinedProperties:true})}catch(e){}
+    return f;
+  }
+  if(n==="downloads")return{save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  return null;
+}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script>
+"use strict";
+const PL=["nd","pn","wt","śr","cz","pt","sb"],NEXT={"":"MF",MF:"PZ",PZ:"U",U:""};
+const DEF=["Olga Stankowska","Wojciech Szala","Barbara Augustowska-Zientek","Andrzej Gecewicz","Katarzyna Jagielska","Krzysztof Pałupski","Krystyna Zagożdżon","Maciej Wójtowicz"];
+const pad=n=>String(n).padStart(2,"0"),key=(y,m,d)=>y+"-"+pad(m)+"-"+pad(d);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114;return new Date(y,Math.floor(t/31)-1,t%31+1)}
+function holidays(y){const s=new Set();[[1,1],[1,6],[5,1],[5,3],[8,15],[11,1],[11,11],[12,25],[12,26]].forEach(([m,d])=>s.add(key(y,m,d)));if(y>=2025)s.add(key(y,12,24));const e=easter(y);[0,1,49,60].forEach(o=>{const t=new Date(e);t.setDate(t.getDate()+o);s.add(key(t.getFullYear(),t.getMonth()+1,t.getDate()))});return s}
+function monthDays(mo){const[y,m]=mo.split("-").map(Number),H=holidays(y),n=new Date(y,m,0).getDate(),r=[];for(let d=1;d<=n;d++){const w=new Date(y,m-1,d).getDay();r.push({d,w,off:w===0||w===6||H.has(key(y,m,d))})}return r}
+function nextMonth(){const t=new Date();t.setDate(1);t.setMonth(t.getMonth()+1);return t.getFullYear()+"-"+pad(t.getMonth()+1)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=document.getElementById("app");
+const CP=d=>JSON.parse(JSON.stringify(d.data()));
+function dlg(t,two){return new Promise(res=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99;padding:16px";o.innerHTML=`<div style="background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;box-shadow:var(--sh)"><p style="margin:0 0 16px;white-space:pre-line">${esc(t)}</p><div class="row" style="justify-content:flex-end">${two?'<button data-r="0">Nie</button>':""}<button class="p" data-r="1">${two?"Tak":"OK"}</button></div></div>`;o.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;o.remove();res(b.dataset.r==="1")};document.body.appendChild(o)})}
+const ask=t=>dlg(t,true),note=t=>dlg(t,false);
+function typed(t,word){return new Promise(res=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99;padding:16px";o.innerHTML=`<div style="background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:var(--sh)"><p style="margin:0 0 12px;white-space:pre-line">${esc(t)}</p><input id="tw" placeholder="${esc(word)}" autocomplete="off" style="width:100%;margin-bottom:14px"><div class="row" style="justify-content:flex-end"><button data-r="0">Anuluj</button><button class="danger" data-r="1" id="twok" disabled>Usuń wszystko</button></div></div>`;const inp=o.querySelector("#tw"),okb=o.querySelector("#twok");inp.oninput=()=>{okb.disabled=inp.value.trim()!==word};o.onclick=e=>{const b=e.target.closest("[data-r]");if(!b||b.disabled)return;o.remove();res(b.dataset.r==="1")};document.body.appendChild(o);inp.focus()})}
+async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mfpz|"+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return""}}
+const ADMIN="Olga Stankowska",PWH="b5ad1ea050c13d9aa86cbdbbcf0ed88356f99cf86a4318ae07a61004ca36adca";
+let viewVer="",histPage=0,autoD={},db=null,admin=false,unlocked=false,viewMo="",archY=Math.max(2027,new Date().getFullYear()),hist=[],showHist=false,tab="p",members=[],props={},scheds={},settings={},me="",draft={},loaded={m:0,s:0,p:0,c:0},msg="";
+const month=()=>settings.month||nextMonth(),minO=()=>Number(settings.minOffice)||3;
+const DIRID="__dir",DIRN="Dyrektor BP",isDir=()=>me===DIRID;
+const srt=a=>a.sort((x,y)=>(y.name.trim().toLowerCase()===ADMIN.toLowerCase())-(x.name.trim().toLowerCase()===ADMIN.toLowerCase())||x.name.localeCompare(y.name,"pl"));
+const isOpen=()=>!!settings.open&&!(scheds[settings.month]&&scheds[settings.month].approved);
+const locked=()=>isDir()||!admin&&(!isOpen()||(settings.deadline&&Date.now()>new Date(settings.deadline).getTime()));
+const verOf=g=>g&&g.vn?"1."+(g.vn-1):(g&&g.approved?"1.0":"");
+const versOf=g=>{if(!g)return[];const a=(g.vh||[]).map(x=>({...x}));if(g.approved&&!a.length)a.push({v:"1.0",at:g.approvedAt});return a.map(x=>({...x,cur:!!g.approved&&x.v===verOf(g)}))};
+const oldSc=mo=>{const r=scheds[mo];if(!viewVer||!r)return null;const x=(r.vh||[]).find(y=>y.v===viewVer&&y.grid);if(!x||(r.approved&&verOf(r)===viewVer))return null;return{month:mo,grid:x.grid,rows:x.rows||[],min:x.min||0,gen:x.gen||null,approved:true,approvedAt:x.at,vn:Number(x.v.split(".")[1])+1,old:true}};
+const versRow=mo=>{const vs=versOf(scheds[mo]).reverse();if(vs.length<2)return"";return`<div class="row" style="margin:8px 0"><span class="mut">Wersje:</span>${vs.map(x=>{const act=viewVer?viewVer===x.v:x.cur,ok=x.cur||x.grid;return`<button data-vmo="${mo}" data-ver="${x.v}" ${ok?"":"disabled"} class="${act?"p":""}" title="${dfmt(x.at)}${ok?"":" – brak zapisanej kopii"}">v${x.v}${x.cur?" · obowiązująca":" · nieobowiązująca"}${ok?"":" (brak kopii)"}</button>`}).join("")}</div>`};
+const dfmt=t=>new Date(t).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"});
+const vis=g=>!!(g&&g.grid&&(g.approved||admin));
+function defMo(){const m=month();if(admin||vis(scheds[m]))return m;const ks=Object.keys(scheds).filter(k=>vis(scheds[k])).sort();return ks.length?ks[ks.length-1]:m}
+const vmo=()=>viewMo||defMo();
+function randFill(mo,dr,au){
+  const wd=monthDays(mo).filter(x=>!x.off),mx=maxHO(),wk={};
+  wd.forEach(x=>{const k=wkOf(mo,x.d);(wk[k]=wk[k]||[]).push(String(x.d))});
+  Object.values(wk).forEach(ds=>{
+    const av=ds.filter(d=>dr[d]!=="U"),mfN=av.filter(d=>dr[d]==="MF").length,E=av.filter(d=>!dr[d]);
+    const need=Math.min(E.length,Math.max(0,av.length-mx-mfN));
+    for(let i=E.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[E[i],E[j]]=[E[j],E[i]]}
+    E.forEach((d,i)=>{dr[d]=i<need?"MF":"PZ";au.add(d)});
+  });
+}
+const wkOf=(mo,d)=>{const[y,m]=mo.split("-").map(Number),dt=new Date(y,m-1,d),dow=(dt.getDay()+6)%7,mon=new Date(y,m-1,d-dow);return mon.getFullYear()+"-"+pad(mon.getMonth()+1)+"-"+pad(mon.getDate())};
+const maxHO=()=>{const v=settings.maxHO;return v===undefined||v===""||isNaN(Number(v))?3:Math.max(0,Math.min(5,Number(v)))};
+function hoViol(sc,mo){const wd=monthDays(mo).filter(x=>!x.off),g=sc.grid||{},mx=maxHO(),out=[];rowsOf(sc).forEach(r=>{const w={};wd.forEach(x=>{if(((g[r.id]||{})[x.d]||"PZ")==="PZ"){const k=wkOf(mo,x.d);w[k]=(w[k]||0)+1}});Object.keys(w).sort().forEach(k=>{if(w[k]>mx)out.push(r.name+" (tydzień od "+k.slice(8)+"."+k.slice(5,7)+": "+w[k]+" dni HO)")})});return out}
+const rowsOf=sc=>{const r=sc&&sc.rows&&sc.rows.length?sc.rows.map(r=>({id:r.id,name:(members.find(m=>m.id===r.id)||r).name})):members.map(m=>({id:m.id,name:m.name}));const ia=x=>x.name.trim().toLowerCase()===ADMIN.toLowerCase();return r.map((x,i)=>[x,i]).sort((a,b)=>ia(b[0])-ia(a[0])||a[1]-b[1]).map(x=>x[0])};
+function stats(sc,mo){const days=monthDays(mo),min=(sc&&sc.min)||minO(),g=sc.grid||{},cnt={};rowsOf(sc).forEach(m=>days.forEach(x=>{if(!x.off&&(g[m.id]||{})[x.d]==="MF")cnt[x.d]=(cnt[x.d]||0)+1}));return{days,min,cnt,low:days.filter(x=>!x.off&&(cnt[x.d]||0)<min)}}
+try{me=localStorage.getItem("mfpz_me")||""}catch(e){}
+
+let profOpen=false;
+function renderProfile(){
+  const el=document.getElementById("profile");if(!el)return;
+  const m=isDir()?{name:DIRN}:members.find(x=>x.id===me),nm=m?m.name:"",ini=nm?nm.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase():"?";
+  const adm=nm&&nm.trim().toLowerCase()===ADMIN.toLowerCase()&&unlocked;
+  let h=`<button id="profbtn" aria-haspopup="true" aria-expanded="${profOpen}"><span class="av">${esc(ini)}</span><span>${nm?esc(nm):"Wybierz osobę"}</span>${adm?'<span class="pbadge">admin</span>':""}<span>▾</span></button>`;
+  if(profOpen)h+=`<div id="profmenu" role="menu"><div class="cap">Zalogowano jako…</div>${members.map(x=>`<button data-who="${x.id}" data-name="${esc(x.name)}">${x.id===me?"✓ ":""}${esc(x.name)}</button>`).join("")}<div class="sep"></div><button data-who="${DIRID}" data-name="${DIRN}">${isDir()?"✓ ":""}${DIRN} <span class="mut">(podgląd)</span></button>${nm?'<button id="proflogout">Wyloguj</button>':""}</div>`;
+  el.innerHTML=h;
+}
+function render(force){
+  renderProfile();
+  const a=document.activeElement;
+  if(!force&&a&&app.contains(a)&&a.matches("input,select"))return;
+  if(!db){app.innerHTML='<div class="banner bad">Brak połączenia z bazą danych. Administrator musi uzupełnić plik firebase-config.js (patrz instrukcja).</div>';return}
+  const meName=isDir()?DIRN:(members.find(m=>m.id===me)||{}).name||"",isA=meName.trim().toLowerCase()===ADMIN.toLowerCase();admin=isA&&unlocked;
+  if(meName&&!isDir()&&!unlocked){app.className="";app.innerHTML=viewLogin();return}
+  if(tab==="s"&&!admin)tab="p";
+  const tabs=[["p","Propozycje"],["h","Harmonogram"],["a","Miesiąc"]];if(admin)tabs.push(["s","Ustawienia"]);
+  let h='<div class="tabs">'+tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("")+"</div>";
+  h+=tab==="p"?viewP():tab==="h"?viewH():tab==="a"?viewA():viewS();
+  app.className="";app.innerHTML=h;
+}
+function deadlineInfo(){
+  if(!settings.open&&!settings.done)return'<span class="bad">Zbieranie propozycji nie zostało jeszcze otwarte przez administratora.</span>';
+  if(!isOpen())return scheds[settings.month]&&scheds[settings.month].approved?'<span class="bad">Harmonogram tego miesiąca jest już zatwierdzony – zbieranie zakończone.</span>':'<span class="bad">Zbieranie propozycji zostało zakończone przez administratora.</span>';
+  if(!settings.deadline)return'<span class="mut">Termin zbierania propozycji nie został ustawiony.</span>';
+  const d=new Date(settings.deadline),t=d.toLocaleString("pl-PL",{dateStyle:"full",timeStyle:"short"});
+  return Date.now()>d.getTime()?`<span class="bad">Zbieranie zamknięte (${t}).</span>`:`Propozycje do: <b>${t}</b>`;
+}
+const ini=n=>{const w=String(n).trim().split(/\s+/).filter(Boolean);return w.length?(w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase():""};
+function viewLogin(){const nm=(members.find(m=>m.id===me)||{}).name||"",ia=nm.trim().toLowerCase()===ADMIN.toLowerCase();return `<div class="banner"><b>${ia?"Konto administratora":"Logowanie"}</b><br>Podaj hasło, aby kontynuować jako ${esc(nm)}.${ia?"":' <span class="mut">Hasło to Twoje inicjały.</span>'}</div><div class="row"><input type="password" id="pw" placeholder="Hasło" autocomplete="off"><button class="p" id="login">Zaloguj</button><button id="logout">Wyloguj</button><span id="msg" class="bad">${esc(msg)}</span></div>`}
+function viewP(){
+  const mo=month(),days=monthDays(mo).filter(x=>!x.off),lock=locked(),started=!!(settings.open||settings.done);
+  if(!isDir()&&!members.find(m=>m.id===me))me="";
+  const cur=(props[mo+"__"+me]||{}).days||{};if(me&&!draft[me+mo])draft[me+mo]={...cur};
+  const dr=draft[me+mo]||{};
+  let h=`<div class="banner">${started?`Miesiąc: <b>${mo}</b> · `:""}${deadlineInfo()}${started?'<br><span class="mut">Kliknij dzień, aby zmienić: brak = obojętnie → <b>MF</b> (chcę w biurze) → <b>PZ</b> (wolę zdalnie) → <b>U</b> (nieobecny/a) → brak.</span>':(admin?'<br><span class="mut">Wejdź w <b>Ustawienia</b>, wybierz miesiąc i termin, a potem kliknij „Generuj miesiąc”.</span>':"")}</div>`;
+  h+=`<div class="row"><button id="hist">Historia</button><button id="refresh">↻ Odśwież</button></div>`;
+  if(isDir())h+='<div class="banner">Konto <b>Dyrektor BP</b> – tylko podgląd. Możesz przeglądać propozycje, historię i zatwierdzone harmonogramy oraz je eksportować.</div>';
+  else if(members.length&&!me)h+='<div class="banner">Wybierz swoje nazwisko w prawym górnym rogu, aby złożyć propozycję.</div>';
+  if(!members.length)h+='<div class="banner">Lista osób jest pusta. <button id="seed">Wczytaj zespół BP7</button></div>';
+  if(me&&!isDir()&&started){
+    h+=`<h2>Twoje propozycje</h2><div class="days">${days.map(x=>`<div class="d ${dr[x.d]||""}" data-day="${x.d}" role="button"><small>${PL[x.w]}</small><b>${x.d}</b><small>${dr[x.d]||"—"}</small></div>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="p" id="save" ${lock?"disabled":""}>${lock?"Zbieranie zamknięte":"Zapisz propozycje"}</button><button id="rnd" ${lock?"disabled":""} title="Zachowuje Twoje wybory i losowo uzupełnia puste dni zgodnie z regułą tygodniową">🎲 Wypełnij dni losowo</button>${props[mo+"__"+me]?`<button id="cancel" ${lock?"disabled":""}>Anuluj moją propozycję</button>`:""}<span id="msg" class="ok">${esc(msg)}</span></div><p class="mut" style="margin:8px 0 0">Jeśli Ci to obojętne: „Wypełnij dni losowo” zachowa Twoje wybory (MF / PZ / U) i uzupełni puste dni zgodnie z regułą (maks. ${maxHO()} dni HO w tygodniu). Potem kliknij „Zapisz propozycje”.</p>`;
+  }
+  if(started)h+=`<h2>Kto już wysłał</h2><div>${members.map(m=>`<span class="chip ${props[mo+"__"+m.id]?"y":""}">${esc(m.name)}${props[mo+"__"+m.id]?" ✓":""}${admin&&props[mo+"__"+m.id]?` <a href="#" data-cancel="${m.id}" title="Anuluj propozycję" style="color:var(--bad);text-decoration:none">✕</a>`:""}</span>`).join("")||'<span class="mut">Brak osób.</span>'}</div>`;
+  if(started)h+=viewColl();
+  if(showHist)h+=viewHist();
+  return h;
+}
+function viewColl(){
+  const mo=month(),days=monthDays(mo),min=minO(),cnt={};
+  let h='<h2>Zebrane propozycje (przed uzupełnieniem do minimum)</h2><div class="wrap"><table><tr><th class="n">Osoba</th>'+days.map(x=>`<th class="${x.off?"off":""}">${x.d}<br>${PL[x.w]}</th>`).join("")+"</tr>";
+  members.forEach(m=>{const d=(props[mo+"__"+m.id]||{}).days||{};h+=`<tr><td class="n">${esc(m.name)}</td>`+days.map(x=>{if(x.off)return'<td class="off"></td>';const v=d[x.d]||"";if(v==="MF")cnt[x.d]=(cnt[x.d]||0)+1;return`<td class="${v}">${v||"·"}</td>`}).join("")+"</tr>"});
+  h+='<tr><td class="n"><b>MF w propozycjach</b></td>'+days.map(x=>x.off?'<td class="off"></td>':`<td class="${(cnt[x.d]||0)<min?"low":""}"><b>${cnt[x.d]||0}</b></td>`).join("")+`</tr></table></div><p class="mut">Czerwone dni mają mniej niż ${min} os. z MF. Administrator uzupełni je przy generowaniu harmonogramu.</p>`;
+  return h;
+}
+const MN=["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+function viewA(){
+  const ymax=Math.max(2028,Number(settings.maxYear)||0,archY,...Object.keys(scheds).map(k=>Number(k.slice(0,4)))),ys=[];for(let y=2027;y<=ymax;y++)ys.push(y);
+  let h=`<div class="row"><b>Archiwum harmonogramów</b><select id="ay">${ys.map(y=>`<option ${y===archY?"selected":""}>${y}</option>`).join("")}</select>${admin?`<button id="addyear" title="Dodaj kolejny rok (${ymax+1})">＋ ${ymax+1}</button>`:""}<button id="xlsy">⬇ Eksport roku (XLSX)</button><span id="msg" class="ok">${esc(msg)}</span></div><div class="days" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-top:12px">`;
+  MN.forEach((n,i)=>{const k=archY+"-"+pad(i+1),g=scheds[k],v=vis(g),openNow=!!settings.open&&settings.month===k&&!(g&&g.approved),st=v?(g.approved?"ok":"dr"):"no",click=v||(openNow&&admin);
+    h+=`<div class="d ${st==="ok"?"U":st==="dr"?"MF":""}" ${click?`data-mo="${k}"`:""} style="padding:14px 8px;${click?"":"opacity:.55;cursor:default"}"><small>${archY}</small><b style="font-size:16px">${n}</b><small>${st==="ok"?"✔ obowiązujący v"+verOf(g):st==="dr"?"wersja robocza":openNow?"trwa zbieranie":"brak"}</small>${v&&versOf(g).length?`<div class="vp">${versOf(g).reverse().map(x=>`<button data-vmo="${k}" data-ver="${x.v}" ${x.cur||x.grid?"":"disabled"}><span>v${x.v} ${x.cur?"· obowiązująca":"· nieobowiązująca"}${x.cur||x.grid?"":" (brak kopii)"}</span><span class="mut">${dfmt(x.at)}</span></button>`).join("")}</div>`:""}</div>`});
+  return h+'</div><p class="mut">Kliknij miesiąc, aby zobaczyć harmonogram. Zielone: zatwierdzone (obowiązujące)'+(admin?", żółte: robocze":"")+".</p>";
+}
+const XF=c=>({type:"pattern",pattern:"solid",fgColor:{argb:"FF"+c}}),XB={style:"thin",color:{argb:"FFBBBBBB"}};
+function addSheet(wb,mo,sc){
+  const{days,min,cnt}=stats(sc,mo),rows=rowsOf(sc),g=sc.grid||{},n=days.length,y=Number(mo.slice(0,4)),mi=Number(mo.slice(5))-1;
+  const ws=wb.addWorksheet(mo,{pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  ws.addRow([MN[mi][0].toUpperCase()+MN[mi].slice(1)+" "+y+(sc.approved?(sc.vn?" – wersja "+verOf(sc)+" ("+new Date(sc.approvedAt).toLocaleDateString("pl-PL")+")"+(sc.old?" – nieobowiązująca":""):""):" (wersja robocza)")]);
+  ws.addRow(["BP7",...days.map(x=>x.d),"MF","PZ","U","DNI"]);
+  ws.addRow(["",...days.map(x=>PL[x.w]),"","","",""]);
+  rows.forEach(r=>{let a=0,b=0,u=0;const row=[r.name];days.forEach(x=>{if(x.off){row.push("");return}const v=(g[r.id]||{})[x.d]||"PZ";if(v==="MF")a++;else if(v==="U")u++;else b++;row.push(v)});ws.addRow([...row,a,b,u,a+b+u])});
+  ws.addRow(["W biurze",...days.map(x=>x.off?"":(cnt[x.d]||0)),"","","",""]);
+  const foot=4+rows.length;
+  ws.addRow([]);ws.addRow(["MF – praca w gmachu"]);ws.addRow(["PZ – praca zdalna"]);ws.addRow(["U – nieobecność (urlop, zwolnienie, szkolenie itp.)"]);
+  ws.mergeCells(1,1,1,n+1);
+  ws.getColumn(1).width=34;for(let c=2;c<=n+1;c++)ws.getColumn(c).width=4.6;for(let c=n+2;c<=n+5;c++)ws.getColumn(c).width=6;
+  for(let r=1;r<=foot;r++)for(let c=1;c<=n+5;c++){
+    const cell=ws.getCell(r,c);cell.alignment={horizontal:c===1?"left":"center",vertical:"middle"};
+    if(r>=2)cell.border={top:XB,bottom:XB,left:XB,right:XB};
+    if(r===1){cell.fill=XF("92D050");cell.font={bold:true,size:13}}
+    else if(r<=3||r===foot)cell.font={bold:true};
+    if(r===2&&c===1)cell.fill=XF("92D050");
+    if(r>=2&&c>=2&&c<=n+1){
+      if(days[c-2].off){cell.fill=XF("FF1493");if(r<=3)cell.font={bold:true,color:{argb:"FFFFFFFF"}}}
+      else if(r>=4&&r<foot){if(cell.value==="MF"){cell.fill=XF("FFC000");cell.font={bold:true}}else if(cell.value==="U")cell.fill=XF("9BE3A8")}
+      else if(r===foot&&(cnt[days[c-2].d]||0)<min){cell.fill=XF("C62828");cell.font={bold:true,color:{argb:"FFFFFFFF"}}}
+    }
+  }
+  ws.views=[{state:"frozen",xSplit:1,ySplit:3}];
+}
+async function saveWb(wb,name){
+  const dl=await claude.use("downloads");if(!dl){await note("Pobieranie plików jest niedostępne w tym widoku.");return}
+  try{const buf=await wb.xlsx.writeBuffer();await dl.save({filename:name,data:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});flash("Plik zapisany ✓")}
+  catch(e){if(!e||e.code!=="declined")await note("Nie udało się zapisać pliku"+(e&&e.message?": "+e.message:"."))}
+}
+async function exportMonth(){
+  const mo=vmo(),sc=oldSc(mo)||scheds[mo];if(!sc||!sc.grid||!(admin||sc.approved))return;
+  if(!window.ExcelJS){await note("Biblioteka eksportu się nie załadowała. Odśwież stronę.");return}
+  const wb=new ExcelJS.Workbook();addSheet(wb,mo,sc);await saveWb(wb,"Harmonogram_"+mo+(sc.approved?"_v"+verOf(sc)+(sc.old?"_archiwalna":""):"_robocza")+".xlsx");
+}
+async function exportYear(){
+  const ks=Object.keys(scheds).filter(k=>k.startsWith(archY+"-")&&scheds[k].grid&&scheds[k].approved).sort();
+  if(!ks.length){await note("Brak zatwierdzonych harmonogramów w roku "+archY+".");return}
+  if(!window.ExcelJS){await note("Biblioteka eksportu się nie załadowała. Odśwież stronę.");return}
+  const wb=new ExcelJS.Workbook();ks.forEach(k=>addSheet(wb,k,scheds[k]));await saveWb(wb,"Harmonogramy_"+archY+".xlsx");
+}
+function viewHist(){
+  const mo=vmo(),all=hist.filter(x=>x.month===mo&&(admin||isDir()||x.mid===me)).sort((a,b)=>b.at-a.at),PS=50,pages=Math.max(1,Math.ceil(all.length/PS));if(histPage>=pages)histPage=pages-1;const rows=all.slice(histPage*PS,histPage*PS+PS),f=t=>new Date(t).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"medium"}),v=x=>x==null?"–":x;
+  const pg=all.length>PS?`<div class="row"><button id="hprev" ${histPage?"":"disabled"}>← Nowsze</button><span class="mut">Strona ${histPage+1} z ${pages} · ${all.length} wpisów</span><button id="hnext" ${histPage>=pages-1?"disabled":""}>Starsze →</button></div>`:"";return `<h2>Historia propozycji – ${mo}${admin||isDir()?"":" (tylko Twoje)"}</h2>`+pg+(rows.length?`<div class="wrap"><table><tr><th>Kiedy</th><th>Osoba</th><th>Akcja</th><th>Miesiąc</th><th>MF</th><th>PZ</th><th>U</th></tr>${rows.map(x=>`<tr><td>${f(x.at)}</td><td style="text-align:left">${esc(x.name)}</td><td>${esc(x.action)}</td><td>${esc(x.month)}</td><td>${v(x.mf)}</td><td>${v(x.pz)}</td><td>${v(x.u)}</td></tr>`).join("")}</table></div><p class="mut">Czas pochodzi z zegara komputera osoby wysyłającej.</p>`:'<p class="mut">Brak wpisów.</p>');
+}
+function rawSched(mo){const g={};members.forEach(m=>{g[m.id]={...((props[mo+"__"+m.id]||{}).days||{})}});return{grid:g,rows:members.map(m=>({id:m.id,name:m.name})),min:minO(),raw:true}}
+function viewH(){
+  const mo=vmo(),real0=scheds[mo],old=oldSc(mo),real=old||real0,has=!!(real&&real.grid),raw=!has&&admin,sc=has?real:(raw?rawSched(mo):null),lastP=Math.max(0,...hist.filter(x=>x.month===mo).map(x=>x.at||0)),show=!!sc&&(raw||sc.approved||admin);
+  let h=`<div class="row"><b>Harmonogram ${mo}</b>${old?'<button class="p" id="curver">← Wersja obowiązująca</button>':admin?(real&&real.approved?'<button id="unappr">Cofnij zatwierdzenie</button>':`<button id="clear" ${has?"":"disabled"}>Wyczyść</button><button class="p" id="gen">Generuj harmonogram</button>`+(has?'<button class="p" id="appr">Zatwierdź</button>':"")):'<button id="refresh">↻ Odśwież</button>'}${has&&(admin||(real&&real.approved))?'<button id="xls">⬇ Eksport XLSX</button>':""}${viewMo?'<button id="back">← Bieżący miesiąc</button>':""}<span id="msg" class="ok">${esc(msg)}</span></div>`;
+  if(!show)return h+`<p class="mut">${has?"Harmonogram na ten miesiąc nie został jeszcze zatwierdzony przez administratora.":"Harmonogram na ten miesiąc nie został jeszcze wygenerowany. Administrator wygeneruje go po zebraniu propozycji."}</p>`;
+  const{days,min,cnt,low}=stats(sc,mo),g=sc.grid||{},dn=days.filter(x=>!x.off).length,fmt=t=>new Date(t).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"});
+  if(raw)h+=`<div class="banner">Podgląd propozycji zespołu – harmonogram nie został jeszcze wygenerowany. Po kliknięciu „Generuj harmonogram” braki zostaną uzupełnione automatycznie (minimum ${min} os. w biurze oraz maks. ${maxHO()} dni HO w tygodniu na osobę, z równym podziałem między pracowników). Widzi to tylko administrator.</div>`;
+  else{
+    h+=old?`<div class="banner bad">⚠ Archiwalna wersja <b>${verOf(sc)}</b> (zatwierdzona ${fmt(sc.approvedAt)}) – <b>nieobowiązująca</b>.${real0&&real0.approved?` Obowiązuje wersja <b>${verOf(real0)}</b>.`:" Obecnie przygotowywana jest nowa wersja."}</div>`:sc.approved?`<div class="banner ok">✔ Wersja obowiązująca <b>${verOf(sc)}</b> (zatwierdzona ${fmt(sc.approvedAt)})${admin&&(sc.vh||[]).length>1?`<br><span class="mut">Historia wersji: ${sc.vh.map(x=>x.v+" – "+dfmt(x.at)).join(" · ")}</span>`:""}</div>`:`<div class="banner">Wersja robocza – jeszcze niezatwierdzona${sc.vn?` (poprzednio obowiązywała ${verOf(sc)}, po zatwierdzeniu będzie <b>1.${sc.vn}</b>)`:" (po zatwierdzeniu będzie <b>1.0</b>)"}. Widzi ją tylko administrator.</div>`+(settings.open&&settings.month===mo?'<div class="banner bad">Zbieranie propozycji dla tego miesiąca jest nadal otwarte. Zanim zatwierdzisz harmonogram, wejdź w <b>Ustawienia</b> i kliknij <b>„Zakończ zbieranie”</b>.</div>':"");
+    h+=versRow(mo);h+=`<p class="mut" style="margin:8px 0">${sc.at?"Wygenerowano: "+fmt(sc.at):""}</p>`+(!sc.approved&&sc.at&&lastP>sc.at?'<div class="banner bad">Od ostatniego generowania propozycje się zmieniły. Administrator może wygenerować harmonogram ponownie albo wyczyścić go, żeby wrócić do samych propozycji.</div>':"");
+  }
+  const lowTxt=low.map(x=>x.d+"."+mo.slice(5)).join(", ");
+  const hv=raw?[]:hoViol(sc,mo);
+  if(hv.length)h+=`<div class="banner bad">Przekroczony limit ${maxHO()} dni HO w tygodniu: ${hv.map(esc).join("; ")}</div>`;
+  h+=raw?(low.length?`<div class="banner">Dni do uzupełnienia (mniej niż ${min} os. z MF w propozycjach): ${lowTxt}</div>`:`<div class="banner ok">W każdym dniu roboczym propozycje mają już co najmniej ${min} os. w biurze.</div>`)
+        :(low.length?`<div class="banner bad">Za mała obsada (poniżej ${min} os. w biurze): ${lowTxt}</div>`:`<div class="banner ok">W każdym dniu roboczym jest co najmniej ${min} os. w biurze.</div>`);
+  h+='<div class="wrap"><table><tr><th class="n">'+mo+"</th>"+days.map(x=>`<th class="${x.off?"off":""}">${x.d}<br>${PL[x.w]}</th>`).join("")+"<th>MF</th><th>PZ</th><th>U</th><th>DNI</th></tr>";
+  let chg=0;
+  rowsOf(sc).forEach(m=>{let a=0,b=0,u=0;
+    h+=`<tr><td class="n">${esc(m.name)}</td>`+days.map(x=>{if(x.off)return'<td class="off"></td>';const v=(g[m.id]||{})[x.d]||(raw?"":"PZ");if(v==="MF")a++;else if(v==="U")u++;else if(v==="PZ")b++;const pv=!raw&&(admin||sc.approved)?(((props[mo+"__"+m.id]||{}).days||{})[x.d]||""):"",gv=!raw&&(admin||sc.approved)&&sc.gen?((sc.gen[m.id]||{})[x.d]||""):"",man=!!gv&&gv!==v,dif=pv?pv!==v:man;if(dif)chg++;return`<td class="${v}${dif?" chg":""}" ${dif?`title="${man?"Zmieniono ręcznie (wygenerowano: "+gv+")":"Zgłoszono: "+pv} → w harmonogramie: ${v}"`:""} ${admin&&!sc.approved&&!raw?`data-m="${m.id}" data-d="${x.d}"`:""}>${v||"·"}</td>`}).join("")+`<td>${a}</td><td>${b}</td><td>${u}</td><td>${dn}</td></tr>`});
+  h+='<tr><td class="n"><b>W biurze</b></td>'+days.map(x=>x.off?'<td class="off"></td>':`<td class="${(cnt[x.d]||0)<min?"low":""}"><b>${cnt[x.d]||0}</b></td>`).join("")+"<td colspan=4></td></tr></table></div>";
+  if(!raw&&(admin||sc.approved))h+=`<p class="mut" style="margin:10px 0 0"><span class="key"></span>${chg?`Obrysowana kratka = wynik różni się od propozycji pracownika albo został zmieniony ręcznie po wygenerowaniu (najedź, żeby zobaczyć szczegóły). Takich kratek: <b>${chg}</b>.`:"Harmonogram jest w pełni zgodny ze zgłoszonymi propozycjami."}</p>`;
+  if(raw)h+='<p class="mut">„·” oznacza brak preferencji. Tabela aktualizuje się na bieżąco, gdy ludzie wysyłają propozycje.</p>';
+  else if(admin&&!sc.approved)h+='<p class="mut">Jako administrator możesz kliknąć komórkę, aby ręcznie zmienić MF / PZ / U. „Wyczyść” usuwa uzupełnienie i ręczne zmiany, a zostawia same propozycje. Po zatwierdzeniu wersja jest zablokowana.</p>';
+  return h;
+}
+function viewS(){
+  const st=settings;
+  let h=`<h2>Zbieranie propozycji</h2><div class="row"><label>Miesiąc <input type="month" id="s_month" value="${month()}"></label>
+  <label>Termin (data i godzina) <input type="datetime-local" id="s_dl" value="${esc(st.deadline||"")}"></label>
+  <label>Min. osób w biurze <input type="number" id="s_min" min="1" max="30" value="${minO()}" style="width:70px"></label>
+  <label>Maks. dni HO w tygodniu <input type="number" id="s_ho" min="0" max="5" value="${maxHO()}" style="width:70px"></label>
+  <button id="s_save">Zapisz ustawienia</button><button class="p" id="s_open" ${settings.open&&settings.month===month()?"disabled":""} title="${settings.open&&settings.month===month()?"Zbieranie dla tego miesiąca jest już otwarte":""}">Generuj miesiąc – otwórz zbieranie</button><span id="msg" class="ok">${esc(msg)}</span></div>
+  <div class="banner" style="margin-top:12px">${(st.open||st.done)&&scheds[st.month]&&scheds[st.month].approved?`✅ Harmonogram został zatwierdzony na <b>${esc(MN[Number(st.month.slice(5,7))-1]+" "+st.month.slice(0,4))}</b> – zbieranie zakończone.`:st.open?`Zbieranie otwarte dla miesiąca <b>${esc(st.month)}</b>. <button id="s_close">Zakończ zbieranie</button>`:st.done?`Zbieranie propozycji dla miesiąca <b>${esc(st.month)}</b> zostało <b>zakończone</b>. Możesz teraz zatwierdzić harmonogram.`:"Zbieranie propozycji jest <b>zamknięte</b>. Ustaw miesiąc i termin, a potem kliknij „Generuj miesiąc”."}</div><p class="mut">Zwykli użytkownicy nie mogą składać propozycji, dopóki miesiąc nie zostanie wygenerowany, ani po upływie terminu.</p><p class="mut">Reguła tygodniowa: osoba ma maksymalnie ${maxHO()} dni HO (PZ) w tygodniu, czyli w pełnym tygodniu min. ${5-maxHO()} dni w biurze. Dni U (urlop, zwolnienie) nie liczą się jako HO. Generator dba też o równy podział MF i HO w zespole.</p><h2>Zespół</h2>`;
+  if(!members.length)h+='<button id="seed">Wczytaj zespół BP7 ze zrzutu ekranu</button>';
+  h+=`<div class="row" style="margin:0 0 10px"><input id="newp" placeholder="Imię i nazwisko nowej osoby" maxlength="60" style="min-width:240px"><button class="p" id="addp">Dodaj osobę</button><span class="mut">${members.length} os. w zespole</span></div>`;
+  h+=`<div>${members.map(m=>`<span class="chip">${esc(m.name)} <a href="#" data-del="${m.id}" style="color:var(--bad);text-decoration:none">✕</a></span>`).join("")}</div>`;
+  h+=`<h2>Strefa niebezpieczna</h2><p class="mut">Usuwa wszystkie dane aplikacji: zespół, propozycje, historię, harmonogramy i ustawienia. Po usunięciu zaczynasz od nowa i musisz ponownie wczytać zespół.</p><button class="danger" id="wipe">Usuń bazę danych</button>`;
+  return h;
+}
+function generate(mo){
+  mo=mo||month();
+  const wd=monthDays(mo).filter(x=>!x.off),min=minO(),mx=maxHO(),n=members.length,warns=[];
+  const P=(i,d)=>((props[mo+"__"+members[i].id]||{}).days||{})[d]||"";
+  const S=members.map(()=>({})),dc={},wm=members.map(()=>({})),need=members.map(()=>({})),tot=members.map(()=>0),mf=members.map(()=>0);
+  wd.forEach(x=>{dc[x.d]=0;x.k=wkOf(mo,x.d)});
+  // stan wyjsciowy: U i MF z propozycji zostaja; dla kazdej osoby i tygodnia liczymy ile MF jest wymagane (dostepne dni - limit HO)
+  members.forEach((m,i)=>{const av={};wd.forEach(x=>{const v=P(i,x.d);if(wm[i][x.k]===undefined)wm[i][x.k]=0;if(v==="U"){S[i][x.d]="U";return}tot[i]++;av[x.k]=(av[x.k]||0)+1;if(v==="MF"){S[i][x.d]="MF";mf[i]++;wm[i][x.k]++;dc[x.d]++}});Object.keys(av).forEach(k=>{need[i][k]=Math.max(0,av[k]-mx)})});
+  const def=(i,k)=>(need[i][k]||0)-wm[i][k],add=(i,x)=>{S[i][x.d]="MF";mf[i]++;wm[i][x.k]++;dc[x.d]++};
+  const rot=(i,t)=>(((i-t)%n)+n)%n,cmp=(a,b)=>{for(let t=0;t<a.length;t++)if(a[t]!==b[t])return a[t]-b[t];return 0};
+  const ho=i=>tot[i]-mf[i];
+  // klucz wyboru osoby na dany dzien: najpierw ten, kto i tak potrzebuje MF w tym tygodniu, potem bez prosby o PZ,
+  // potem kto ma jeszcze < 3 MF w tygodniu, potem kto ma najwiecej HO (rownanie podzialu), na koniec rotacja zamiast kolejnosci alfabetycznej
+  const keyD=(i,x)=>[def(i,x.k)>0?0:1,P(i,x.d)==="PZ"?1:0,wm[i][x.k]>=3?1:0,-ho(i),wm[i][x.k],rot(i,x.d)];
+  const wks=[...new Set(wd.map(x=>x.k))].sort();
+  for(let it=0;it<3000;it++){
+    let moved=false;
+    // 1) dni z obsada ponizej minimum, od najmniej obsadzonego
+    const ord=wd.slice().sort((a,b)=>(dc[a.d]-dc[b.d])||(a.d-b.d));
+    for(const x of ord){
+      if(dc[x.d]>=min)break;
+      let best=-1,bk=null;
+      for(let i=0;i<n;i++){if(S[i][x.d])continue;const k=keyD(i,x);if(!bk||cmp(k,bk)<0){bk=k;best=i}}
+      if(best>=0){add(best,x);moved=true;break}
+    }
+    if(moved)continue;
+    // 2) tygodnie, w ktorych ktos ma za duzo HO (za malo MF)
+    let bi=-1,bw="",bk=null;
+    for(let i=0;i<n;i++)Object.keys(need[i]).forEach(k=>{if(def(i,k)>0){const kk=[-ho(i),-def(i,k),rot(i,wks.indexOf(k))];if(!bk||cmp(kk,bk)<0){bk=kk;bi=i;bw=k}}});
+    if(bi<0)break;
+    let bx=null,bxk=null;
+    wd.forEach(x=>{if(x.k!==bw||S[bi][x.d])return;const kk=[P(bi,x.d)==="PZ"?1:0,dc[x.d],rot(bi,x.d)];if(!bxk||cmp(kk,bxk)<0){bxk=kk;bx=x}});
+    if(!bx)break;
+    add(bi,bx);
+  }
+  const grid={};members.forEach((m,i)=>{grid[m.id]={};wd.forEach(x=>{grid[m.id][x.d]=S[i][x.d]||"PZ"})});
+  wd.forEach(x=>{if(dc[x.d]<min)warns.push(`${x.d}.${mo.slice(5)} (${PL[x.w]}): tylko ${dc[x.d]} os. w biurze (za dużo nieobecności).`)});
+  return{grid,warns,rows:members.map(m=>({id:m.id,name:m.name})),min,maxHO:mx};
+}
+const cnts=d=>{const o={mf:0,pz:0,u:0};Object.values(d).forEach(x=>{if(x==="MF")o.mf++;else if(x==="PZ")o.pz++;else if(x==="U")o.u++});return o};
+async function logH(mid,action,mo,d){const nm=(members.find(m=>m.id===mid)||{}).name||"";await db.collection("history").add({mid,name:nm,action,month:mo,at:Date.now(),...(d?cnts(d):{})})}
+async function cancelP(mid){const mo=month();await db.doc("proposals/"+mo+"__"+mid).delete();delete draft[mid+mo];await logH(mid,mid===me?"anulowano":"anulowano (admin)",mo,null);render(true)}
+async function saveSched(mo,s){await db.doc("schedules/"+mo).set({month:mo,grid:s.grid,warns:s.warns||[],rows:s.rows||[],min:s.min||0,at:s.at||0,approved:!!s.approved,approvedAt:s.approvedAt||0,gen:s.gen||null,vn:s.vn||0,vh:s.vh||[]})}
+async function wipeAll(){
+  let n=0;
+  for(const c of ["members","proposals","history","schedules","settings"]){const sn=await db.collection(c).get();for(const d of sn.docs){await db.doc(c+"/"+d.id).delete();n++}}
+  members=[];props={};hist=[];scheds={};settings={};draft={};autoD={};viewMo="";me="";unlocked=false;admin=false;tab="p";showHist=false;
+  try{localStorage.setItem("mfpz_me","")}catch(x){}
+  render(true);await note("Baza danych została wyczyszczona (usunięto "+n+" dokumentów). Wczytaj zespół, aby zacząć od nowa.");
+}
+async function refreshAll(){try{const[m,st,p,h,sc]=await Promise.all([db.collection("members").get(),db.doc("settings/main").get(),db.collection("proposals").get(),db.collection("history").get(),db.collection("schedules").get()]);
+members=srt(m.docs.map(d=>({id:d.id,name:String(d.data().name||"")})));settings=st.exists?CP(st):{};props={};p.docs.forEach(d=>props[d.id]=d.data());hist=h.docs.map(d=>d.data());scheds={};sc.docs.forEach(d=>scheds[d.id]=CP(d));render(true);flash("Odświeżono ✓")}catch(e){note("Nie udało się pobrać danych.")}}
+function flash(t){msg=t;const e=document.getElementById("msg");if(e)e.textContent=t;setTimeout(()=>{msg="";const e=document.getElementById("msg");if(e)e.textContent=""},2500)}
+
+app.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tab],[data-mo],[data-day],[data-m],[data-del],[data-cancel],button");if(!t)return;
+  if(t.dataset.ver&&t.dataset.vmo){viewMo=t.dataset.vmo;const r=scheds[viewMo];viewVer=(r&&r.approved&&verOf(r)===t.dataset.ver)?"":t.dataset.ver;tab="h";return render(true)}
+  if(t.dataset.mo){viewMo=t.dataset.mo;viewVer="";tab="h";return render(true)}
+  if(t.dataset.tab){tab=t.dataset.tab;if(tab==="h"){viewMo="";viewVer=""}return render(true)}
+  if(t.dataset.day){if(locked())return;const k=me+month(),d=t.dataset.day,v=NEXT[draft[k][d]||""];if(autoD[k])autoD[k].delete(d);if(v)draft[k][d]=v;else delete draft[k][d];t.className="d "+v;t.lastChild.textContent=v||"—";return}
+  if(t.dataset.m){if(!admin)return;const mo=vmo(),s=scheds[mo];if(!s||!s.grid||s.approved)return;const m=t.dataset.m,d=t.dataset.d,nx={MF:"PZ",PZ:"U",U:"MF"}[t.textContent.trim()];s.grid[m]=s.grid[m]||{};s.grid[m][d]=nx;render(true);try{await saveSched(mo,s)}catch(x){note("Nie udało się zapisać zmiany.")}return}
+  if(t.dataset.cancel){e.preventDefault();if(admin&&await ask("Anulować propozycję tej osoby?"))try{await cancelP(t.dataset.cancel)}catch(x){note("Nie udało się anulować.")}return}
+  if(t.dataset.del){e.preventDefault();if(admin&&await ask("Usunąć tę osobę z zespołu?"))try{await db.doc("members/"+t.dataset.del).delete()}catch(x){}return}
+  try{
+    if(t.id==="logout"){me="";unlocked=false;try{localStorage.setItem("mfpz_me","")}catch(x){}render(true)}
+    else if(t.id==="login"){const pv=document.getElementById("pw").value,cm=(members.find(m=>m.id===me)||{}).name||"",ok=cm.trim().toLowerCase()===ADMIN.toLowerCase()?(await sha(pv))===PWH:(!!cm&&pv.trim().toUpperCase()===ini(cm));if(ok){unlocked=true;render(true)}else flash("Błędne hasło.")}
+    else if(t.id==="cancel"){if(!locked()&&await ask("Anulować Twoją propozycję na ten miesiąc?"))await cancelP(me)}
+    else if(t.id==="rnd"){if(locked()||!me)return;const mo=month(),k=me+mo,dr=draft[k]||(draft[k]={}),au=autoD[k]||(autoD[k]=new Set());au.forEach(d=>{delete dr[d]});au.clear();randFill(mo,dr,au);render(true);flash("Wypełniono losowo – sprawdź i kliknij „Zapisz propozycje”.")}
+    else if(t.id==="wipe"){if(!admin)return;if(await typed("Zostaną trwale usunięte: zespół, wszystkie propozycje, historia, harmonogramy (także zatwierdzone) i ustawienia. Aplikacja wróci do stanu początkowego i trzeba będzie od nowa wczytać zespół.\n\nPrzed usunięciem możesz wyeksportować zatwierdzone harmonogramy (Archiwum → Eksport roku).\n\nAby potwierdzić, wpisz: USUŃ","USUŃ"))await wipeAll()}
+    else if(t.id==="refresh"){await refreshAll()}
+    else if(t.id==="hprev"){histPage=Math.max(0,histPage-1);render(true)}
+    else if(t.id==="hnext"){histPage++;render(true)}
+    else if(t.id==="hist"){showHist=!showHist;histPage=0;render(true)}
+    else if(t.id==="addp"){if(!admin)return;const el=document.getElementById("newp"),v=(el&&el.value||"").trim().replace(/\s+/g," ");if(!v)return;if(members.some(m=>m.name.toLowerCase()===v.toLowerCase())){await note("Taka osoba jest już na liście.");return}await db.collection("members").add({name:v});if(el)el.value="";flash("Dodano: "+v)}
+    else if(t.id==="save"){if(locked())return;const mo=month();const dd=draft[me+mo]||{},had=!!props[mo+"__"+me];await db.doc("proposals/"+mo+"__"+me).set({month:mo,mid:me,days:dd});await logH(me,had?"zmieniono":"złożono",mo,dd);flash("Zapisano ✓")}
+    else if(t.id==="gen"){const mo=vmo(),ex=scheds[mo];if(ex&&ex.approved)return;if(ex&&ex.grid&&!(await ask("Harmonogram na ten miesiąc już istnieje. Wygenerować od nowa i nadpisać (razem z ręcznymi zmianami)?")))return;const g=generate(mo);g.vn=(ex&&ex.vn)||0;g.vh=(ex&&ex.vh)||[];g.at=Date.now();g.gen=JSON.parse(JSON.stringify(g.grid));scheds[mo]=g;render(true);await saveSched(mo,g)}
+    else if(t.id==="appr"){const mo=vmo(),g=scheds[mo];if(settings.open&&settings.month===mo){await note("Najpierw zakończ zbieranie propozycji.\n\nWejdź w Ustawienia i kliknij „Zakończ zbieranie”, a potem wróć tutaj i zatwierdź harmonogram.");return}if(g&&g.grid&&await ask("Zatwierdzić harmonogram "+mo+" jako obowiązujący?"+(stats(g,mo).low.length?"\n\nUwaga: w niektórych dniach jest mniej niż wymagane minimum osób w biurze.":"")+(hoViol(g,mo).length?"\n\nUwaga: niektóre osoby mają więcej niż "+maxHO()+" dni HO w tygodniu.":"")+"\nPropozycje na ten miesiąc zostaną zablokowane.")){if(!g.rows||!g.rows.length)g.rows=rowsOf(g);if(!g.min)g.min=minO();g.approved=true;g.approvedAt=Date.now();g.vn=(g.vn||0)+1;g.vh=[...(g.vh||[]),{v:verOf(g),at:g.approvedAt,grid:JSON.parse(JSON.stringify(g.grid)),rows:g.rows||[],min:g.min||0,gen:g.gen||null}];render(true);await saveSched(mo,g)}}
+    else if(t.id==="unappr"){const mo=vmo(),g=scheds[mo];if(g&&await ask("Cofnąć zatwierdzenie? Harmonogram wróci do wersji roboczej.")){if(!g.vn){g.vn=1;g.vh=[{v:"1.0",at:g.approvedAt||Date.now(),grid:JSON.parse(JSON.stringify(g.grid)),rows:g.rows||[],min:g.min||0,gen:g.gen||null}]}g.approved=false;render(true);await saveSched(mo,g)}}
+    else if(t.id==="clear"){const mo=vmo(),g=scheds[mo];if(!g||g.approved)return;if(await ask("Wyczyścić harmonogram "+mo+"?\n\nZniknie wygenerowane uzupełnienie i ręczne zmiany. Zostaną same propozycje zebrane od zespołu.")){if(g.vn){const k={month:mo,vn:g.vn,vh:g.vh||[],approved:false};await db.doc("schedules/"+mo).set(k);scheds[mo]=k}else{await db.doc("schedules/"+mo).delete();delete scheds[mo]}render(true)}}
+    else if(t.id==="back"){viewMo="";viewVer="";render(true)}
+    else if(t.id==="addyear"){const ym=Math.max(2028,Number(settings.maxYear)||0,archY,...Object.keys(scheds).map(k=>Number(k.slice(0,4))))+1;if(admin){await db.doc("settings/main").set({...settings,maxYear:ym});archY=ym;render(true)}}
+    else if(t.id==="curver"){viewVer="";render(true)}
+    else if(t.id==="xls"){await exportMonth()}
+    else if(t.id==="xlsy"){await exportYear()}
+    else if(t.id==="s_save"||t.id==="s_open"){
+      const mo=document.getElementById("s_month").value||nextMonth(),dl=document.getElementById("s_dl").value||"",mn=Number(document.getElementById("s_min").value)||3,hv=document.getElementById("s_ho").value,o={...settings,month:mo,deadline:dl,minOffice:mn,maxHO:hv===""?3:Math.max(0,Math.min(5,Number(hv)||0))};
+      if(t.id==="s_open"){
+        if(!dl){await note("Najpierw ustaw termin zbierania propozycji.");return}
+        if(new Date(dl).getTime()<=Date.now()){await note("Termin zbierania jest w przeszłości. Ustaw późniejszą datę i godzinę.");return}
+        if(scheds[mo]&&scheds[mo].approved){await note("Harmonogram "+mo+" jest już zatwierdzony. Aby otworzyć zbieranie od nowa, najpierw cofnij zatwierdzenie w zakładce Harmonogram.");return}
+        if(settings.open&&settings.month&&settings.month!==mo&&!(await ask("Zbieranie jest teraz otwarte dla miesiąca "+settings.month+". Zamknąć je i otworzyć "+mo+"?")))return;
+        o.open=true;o.done=false;
+      }else if(settings.open&&settings.month&&settings.month!==mo){await note("Zbieranie jest otwarte dla miesiąca "+settings.month+". Zmiana miesiąca wymaga kliknięcia „Generuj miesiąc” albo zamknięcia zbierania.");return}
+      if(o.month!==settings.month)o.done=false;await db.doc("settings/main").set(o);flash("Zapisano ✓")}
+    else if(t.id==="s_close"){await db.doc("settings/main").set({...settings,open:false,done:true})}
+    else if(t.id==="seed"){for(const n of DEF)await db.collection("members").add({name:n})}
+  }catch(x){note("Błąd zapisu: "+(x&&x.message||x)+"\nMożliwe, że masz tylko dostęp do odczytu.")}
+});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")document.getElementById("login").click();if(e.key==="Enter"&&e.target.id==="newp"){const b=document.getElementById("addp");if(b)b.click()}});
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("#profbtn,[data-who],#proflogout");
+  if(!t){if(profOpen&&!e.target.closest("#profmenu")){profOpen=false;renderProfile()}return}
+  if(t.id==="profbtn"){profOpen=!profOpen;renderProfile();return}
+  profOpen=false;
+  if(t.id==="proflogout"){me="";unlocked=false;try{localStorage.setItem("mfpz_me","")}catch(x){}}
+  else{me=t.dataset.who;unlocked=false;try{localStorage.setItem("mfpz_me",me)}catch(x){}}
+  render(true);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&profOpen){profOpen=false;renderProfile()}});
+app.addEventListener("change",e=>{if(e.target.id==="s_month"){const b=document.getElementById("s_open");if(b){const same=!!settings.open&&settings.month===e.target.value;b.disabled=same;b.title=same?"Zbieranie dla tego miesiąca jest już otwarte":""}}
+  if(e.target.id==="ay"){archY=Number(e.target.value);render(true)}
+});
+
+(async()=>{
+  render(true);
+  try{
+    db=await claude.use("db");
+  }catch(e){}
+  if(!db)return render(true);
+  const err=()=>{};
+  db.collection("members").onSnapshot(s=>{members=srt(s.docs.map(d=>({id:d.id,name:String(d.data().name||"")})));render()},err);
+  db.doc("settings/main").onSnapshot(s=>{settings=s.exists?CP(s):{};render()},err);
+  db.collection("proposals").onSnapshot(s=>{props={};s.docs.forEach(d=>props[d.id]=d.data());render()},err);
+  db.collection("history").onSnapshot(s=>{hist=s.docs.map(d=>d.data());render()},err);
+  db.collection("schedules").onSnapshot(s=>{scheds={};s.docs.forEach(d=>scheds[d.id]=CP(d));render()},err);
+})();
+</script></body></html>
